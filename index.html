@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🐒 Monkey — AI Til O'qtuvchi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f0e8;color:#1a1209;height:100vh;overflow:hidden}
+
+/* ── ONBOARDING ── */
+#ob{position:fixed;inset:0;background:#fdfaf5;display:flex;align-items:center;justify-content:center;z-index:99}
+.ob{max-width:380px;width:100%;padding:30px 24px;text-align:center}
+.ob-logo{font-size:50px;margin-bottom:10px}
+.ob-title{font-size:26px;font-weight:700;margin-bottom:6px}
+.ob-sub{font-size:13px;color:#7a6a55;margin-bottom:20px}
+.ob-step{display:none}.ob-step.on{display:block}
+.ob-label{font-size:14px;font-weight:600;color:#4a3c2a;margin-bottom:10px;text-align:left}
+.lang-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.lang-btn{padding:10px 6px;border-radius:10px;border:2px solid #ede4d2;background:#fff;cursor:pointer;font-size:12px;font-weight:600;color:#4a3c2a;text-align:center}
+.lang-btn:hover{border-color:#ff5c00;background:#fff3ee}
+.lang-btn.active{border-color:#ff5c00;background:#fff3ee;color:#c94400}
+.lang-flag{font-size:20px;display:block;margin-bottom:3px}
+.level-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.level-btn{padding:12px 14px;border-radius:10px;border:2px solid #ede4d2;background:#fff;cursor:pointer;font-size:13px;font-weight:600;color:#4a3c2a;text-align:left;display:flex;align-items:center;gap:10px}
+.level-btn:hover{border-color:#ff5c00;background:#fff3ee}
+.level-btn.active{border-color:#ff5c00;background:#fff3ee;color:#c94400}
+.l-tag{background:#ede4d2;color:#4a3c2a;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;flex-shrink:0}
+.level-btn.active .l-tag{background:#ff5c00;color:#fff}
+.name-input{width:100%;padding:12px 16px;border-radius:10px;border:2px solid #ede4d2;font-size:15px;outline:none;margin-bottom:14px;font-family:Arial}
+.name-input:focus{border-color:#ff5c00}
+.start-btn{width:100%;padding:14px;border-radius:12px;border:none;background:#ff5c00;color:#fff;font-size:16px;font-weight:700;cursor:pointer;font-family:Arial}
+.start-btn:hover{background:#c94400}
+
+/* ── APP ── */
+#app{display:none;flex-direction:column;height:100vh}
+.topbar{background:#1a1209;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.tb-left{display:flex;align-items:center;gap:10px}
+.monkey-av{width:36px;height:36px;background:#ff5c00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.tb-name{font-size:14px;font-weight:700;color:#fff}
+.tb-status{font-size:11px;color:rgba(255,255,255,0.4)}
+.tb-right{display:flex;gap:8px}
+.xp-badge{background:rgba(255,255,255,0.1);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;color:#ff5c00}
+.streak-badge{background:rgba(255,92,0,0.15);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;color:#ff5c00}
+
+.tabs{background:#fdfaf5;border-bottom:2px solid #ede4d2;display:flex;flex-shrink:0}
+.tab-btn{flex:1;padding:10px 4px;border:none;background:none;cursor:pointer;font-size:10px;font-weight:700;color:#7a6a55;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:Arial}
+.tab-btn .icon{font-size:16px}
+.tab-btn.active{color:#ff5c00;border-bottom:3px solid #ff5c00}
+
+/* ── PAGES ── */
+.page{display:none;flex:1;overflow-y:auto;padding:14px}
+.page.active{display:block}
+#page-chat{display:none;flex-direction:column;flex:1;overflow:hidden;padding:0}
+#page-chat.active{display:flex}
+
+/* ── CHAT ── */
+.sc-bar{display:flex;gap:6px;padding:8px 12px;background:#fff;border-bottom:1px solid #ede4d2;overflow-x:auto;flex-shrink:0}
+.sc-btn{padding:5px 12px;border-radius:20px;border:1.5px solid #ede4d2;background:#fff;font-size:11px;font-weight:700;cursor:pointer;color:#4a3c2a;white-space:nowrap;font-family:Arial}
+.sc-btn.active{background:#ff5c00;color:#fff;border-color:#ff5c00}
+.chat-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:#f5f0e8}
+.msg-row{display:flex;gap:8px;max-width:85%}
+.msg-row.bot{align-self:flex-start}
+.msg-row.user{align-self:flex-end;flex-direction:row-reverse}
+.msg-av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.msg-row.bot .msg-av{background:#ff5c00;color:#fff}
+.msg-row.user .msg-av{background:#1a1209;color:#fff;font-size:11px}
+.msg-bubble{padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.6;word-break:break-word}
+.msg-row.bot .msg-bubble{background:#fff;border:1.5px solid #ede4d2;border-radius:4px 12px 12px 12px}
+.msg-row.user .msg-bubble{background:#ff5c00;color:#fff;border-radius:12px 4px 12px 12px}
+.correction{background:#fef9ec;border:1.5px solid #f5c842;border-radius:8px;padding:6px 10px;font-size:11px;color:#7a4f00;margin-top:4px}
+.typing{display:flex;align-items:center;gap:4px;padding:8px 12px;background:#fff;border:1.5px solid #ede4d2;border-radius:4px 12px 12px 12px;width:fit-content}
+.typing .d{width:6px;height:6px;border-radius:50%;background:#7a6a55;animation:blink 1.4s infinite}
+.typing .d:nth-child(2){animation-delay:.2s}
+.typing .d:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.2}40%{opacity:1}}
+.chat-input-row{background:#fff;border-top:2px solid #ede4d2;padding:10px 12px;flex-shrink:0;display:flex;align-items:center;gap:8px}
+.chat-input{flex:1;padding:9px 14px;border-radius:20px;border:2px solid #ede4d2;font-size:13px;outline:none;font-family:Arial}
+.chat-input:focus{border-color:#ff5c00}
+.send-btn{width:38px;height:38px;border-radius:50%;border:none;background:#ff5c00;color:#fff;cursor:pointer;font-size:16px;flex-shrink:0}
+.mic-btn{width:38px;height:38px;border-radius:50%;border:2px solid #ede4d2;background:#fff;cursor:pointer;font-size:16px;flex-shrink:0}
+.mic-btn.recording{background:#ff5c00;border-color:#ff5c00}
+.chat-hint{padding:4px 12px 8px;font-size:11px;color:#7a6a55;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;background:#fff}
+.clear-btn{font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid #ede4d2;background:none;cursor:pointer;color:#7a6a55;font-family:Arial}
+
+/* ── VOCAB ── */
+.v-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.v-title{font-size:18px;font-weight:700}
+.add-btn{padding:7px 14px;border-radius:10px;border:none;background:#ff5c00;color:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:Arial}
+.v-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.v-stat{background:#fff;border:1.5px solid #ede4d2;border-radius:12px;padding:12px;text-align:center}
+.v-stat-val{font-size:22px;font-weight:700}
+.v-stat-lbl{font-size:11px;color:#7a6a55;margin-top:2px}
+.add-form{background:#fff;border:1.5px solid #ede4d2;border-radius:12px;padding:14px;margin-bottom:12px;display:none}
+.add-form.show{display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.form-input{width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #ede4d2;font-size:13px;outline:none;font-family:Arial}
+.form-input:focus{border-color:#ff5c00}
+.form-btns{display:flex;gap:8px}
+.form-btn{flex:1;padding:9px;border-radius:8px;border:none;font-size:13px;font-weight:700;cursor:pointer;font-family:Arial}
+.form-btn.primary{background:#ff5c00;color:#fff}
+.form-btn.secondary{background:#f5f0e8;color:#1a1209;border:1.5px solid #ede4d2}
+.empty-msg{text-align:center;padding:30px;color:#7a6a55}
+.empty-icon{font-size:36px;margin-bottom:8px}
+.fc-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.fc-count{font-size:12px;color:#7a6a55}
+.fc-xp{font-size:11px;font-weight:700;background:#e1f5ee;color:#0d6b52;padding:2px 8px;border-radius:20px}
+.flashcard{width:100%;height:160px;perspective:800px;cursor:pointer;margin-bottom:12px;user-select:none}
+.fc-inner{width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s;position:relative}
+.flashcard.flipped .fc-inner{transform:rotateY(180deg)}
+.fc-front,.fc-back{position:absolute;inset:0;backface-visibility:hidden;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;border:1.5px solid #ede4d2}
+.fc-front{background:#fff}
+.fc-back{background:#1a1209;transform:rotateY(180deg)}
+.fc-word{font-size:26px;font-weight:700;margin-bottom:4px;color:#1a1209}
+.fc-hint{font-size:12px;color:#7a6a55;margin-top:10px}
+.fc-back .fc-word{color:#fff}
+.fc-back .fc-sub{font-size:12px;color:rgba(255,255,255,.5);margin-bottom:4px}
+.fc-back .fc-ex{font-size:12px;color:rgba(255,255,255,.6);font-style:italic;margin-top:8px}
+.show-answer-btn{width:100%;padding:11px;border-radius:10px;border:none;background:#ff5c00;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:Arial}
+.rating-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.r-btn{padding:9px 4px;border-radius:10px;border:1.5px solid;font-size:11px;font-weight:700;cursor:pointer;text-align:center;font-family:Arial}
+
+/* ── DASHBOARD ── */
+.dash-greet{font-size:20px;font-weight:700;margin-bottom:4px}
+.dash-sub{font-size:13px;color:#7a6a55;margin-bottom:14px}
+.goal-card{background:#fff;border:1.5px solid #ede4d2;border-radius:12px;padding:14px;margin-bottom:12px}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.goal-title{font-size:13px;font-weight:700}
+.goal-txt{font-size:12px;color:#7a6a55}
+.goal-bar{height:8px;background:#ede4d2;border-radius:4px;overflow:hidden}
+.goal-fill{height:8px;background:#ff5c00;border-radius:4px;transition:width .5s}
+.d-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.d-card{background:#fff;border:1.5px solid #ede4d2;border-radius:12px;padding:14px}
+.d-val{font-size:24px;font-weight:700;margin-bottom:2px}
+.d-lbl{font-size:11px;color:#7a6a55}
+.hw-card{background:#1a1209;border-radius:12px;padding:14px;margin-bottom:12px}
+.hw-title{font-size:11px;font-weight:700;color:#ff5c00;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.hw-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:6px;font-size:12px;color:rgba(255,255,255,.75);line-height:1.5}
+.quick-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.q-btn{padding:12px;border-radius:12px;border:none;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;font-family:Arial}
+.q-btn.primary{background:#ff5c00;color:#fff}
+.q-btn.secondary{background:#fff;color:#1a1209;border:1.5px solid #ede4d2}
+
+/* ── PROGRESS ── */
+.prog-title{font-size:18px;font-weight:700;margin-bottom:14px}
+.skill-card{background:#fff;border:1.5px solid #ede4d2;border-radius:12px;padding:14px;margin-bottom:10px}
+.skill-title{font-size:12px;font-weight:700;color:#7a6a55;text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px}
+.skill-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.skill-name{width:82px;font-size:12px;font-weight:600;color:#4a3c2a;flex-shrink:0}
+.skill-bar{flex:1;height:7px;background:#ede4d2;border-radius:4px;overflow:hidden}
+.skill-fill{height:7px;border-radius:4px;transition:width .7s}
+.skill-pct{font-size:11px;color:#7a6a55;width:28px;text-align:right;flex-shrink:0}
+.report-card{background:#1a1209;border-radius:12px;padding:14px}
+.report-title{font-size:11px;font-weight:700;color:#ff5c00;margin-bottom:8px;text-transform:uppercase;letter-spacing:.06em}
+.report-text{font-size:13px;color:rgba(255,255,255,.8);line-height:1.7}
+.refresh-btn{margin-top:10px;padding:6px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.2);background:none;color:rgba(255,255,255,.6);font-size:11px;cursor:pointer;font-family:Arial}
+
+/* ── LEADERBOARD ── */
+.lb-title{font-size:18px;font-weight:700;margin-bottom:14px}
+.lb-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1.5px solid #ede4d2;border-radius:12px;margin-bottom:6px}
+.lb-row.me{border-color:#ff5c00;background:#fff3ee}
+.lb-rank{width:26px;font-size:13px;font-weight:700;text-align:center;flex-shrink:0}
+.lb-av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.lb-name{flex:1;font-size:13px;font-weight:600}
+.lb-lang{font-size:11px;color:#7a6a55}
+.lb-xp{font-size:13px;font-weight:700;color:#ff5c00;flex-shrink:0}
+
+/* ── ACHIEVEMENTS ── */
+.ach-title{font-size:18px;font-weight:700;margin-bottom:4px}
+.ach-sub{font-size:13px;color:#7a6a55;margin-bottom:14px}
+.ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ach-card{background:#fff;border:1.5px solid #ede4d2;border-radius:12px;padding:12px;text-align:center}
+.ach-card.earned{border-color:#e8a020;background:#fffaee}
+.ach-card.locked{opacity:.4}
+.ach-icon{font-size:24px;margin-bottom:4px}
+.ach-name{font-size:11px;font-weight:700;margin-bottom:2px}
+.ach-desc{font-size:10px;color:#7a6a55}
+.ach-xp{display:inline-block;background:#e8a020;color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;margin-top:3px}
+
+/* ── TOAST ── */
+#toast-wrap{position:fixed;top:12px;right:12px;z-index:999;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.toast{background:#1a1209;color:#fff;padding:9px 14px;border-radius:10px;font-size:12px;font-weight:600;transform:translateX(120%);transition:transform .3s;max-width:240px;border-left:3px solid #ff5c00}
+.toast.ok{border-left-color:#0d8a6a}
+.toast.show{transform:translateX(0)}
+</style>
+</head>
+<body>
+<div id="toast-wrap"></div>
+
+<!-- ONBOARDING -->
+<div id="ob">
+<div class="ob">
+  <div class="ob-logo">🐒</div>
+  <div class="ob-title">Monkey</div>
+  <div class="ob-sub">AI bilan istalgan tilda gaplashing.<br>Bepul, API key kerak emas.</div>
+
+  <!-- Qadam 1: Til -->
+  <div class="ob-step on" id="step1">
+    <div class="ob-label">Qaysi tilni o'rganasiz?</div>
+    <div class="lang-grid">
+      <button class="lang-btn" onclick="pickLang('en','English','🇬🇧',this)"><span class="lang-flag">🇬🇧</span>English</button>
+      <button class="lang-btn" onclick="pickLang('es','Spanish','🇪🇸',this)"><span class="lang-flag">🇪🇸</span>Spanish</button>
+      <button class="lang-btn" onclick="pickLang('fr','French','🇫🇷',this)"><span class="lang-flag">🇫🇷</span>French</button>
+      <button class="lang-btn" onclick="pickLang('de','German','🇩🇪',this)"><span class="lang-flag">🇩🇪</span>German</button>
+      <button class="lang-btn" onclick="pickLang('ja','Japanese','🇯🇵',this)"><span class="lang-flag">🇯🇵</span>Japanese</button>
+      <button class="lang-btn" onclick="pickLang('ko','Korean','🇰🇷',this)"><span class="lang-flag">🇰🇷</span>Korean</button>
+      <button class="lang-btn" onclick="pickLang('zh','Chinese','🇨🇳',this)"><span class="lang-flag">🇨🇳</span>Chinese</button>
+      <button class="lang-btn" onclick="pickLang('it','Italian','🇮🇹',this)"><span class="lang-flag">🇮🇹</span>Italian</button>
+      <button class="lang-btn" onclick="pickLang('ru','Russian','🇷🇺',this)"><span class="lang-flag">🇷🇺</span>Russian</button>
+    </div>
+  </div>
+
+  <!-- Qadam 2: Daraja -->
+  <div class="ob-step" id="step2">
+    <div class="ob-label">Darajangiz?</div>
+    <div class="level-list">
+      <button class="level-btn" onclick="pickLevel('A1',this)"><span class="l-tag">A1</span><div><b>Mutlaq boshlang'ich</b><div style="font-size:11px;color:#7a6a55;margin-top:2px">Hech narsa bilmayman</div></div></button>
+      <button class="level-btn" onclick="pickLevel('A2',this)"><span class="l-tag">A2</span><div><b>Boshlang'ich</b><div style="font-size:11px;color:#7a6a55;margin-top:2px">Asosiy so'zlarni bilaman</div></div></button>
+      <button class="level-btn" onclick="pickLevel('B1',this)"><span class="l-tag">B1</span><div><b>O'rta daraja</b><div style="font-size:11px;color:#7a6a55;margin-top:2px">Suhbat qura olaman</div></div></button>
+      <button class="level-btn" onclick="pickLevel('B2',this)"><span class="l-tag">B2</span><div><b>Yuqori o'rta</b><div style="font-size:11px;color:#7a6a55;margin-top:2px">Ko'p mavzularda gaplasha olaman</div></div></button>
+    </div>
+  </div>
+
+  <!-- Qadam 3: Ism -->
+  <div class="ob-step" id="step3">
+    <div class="ob-label">Ismingiz?</div>
+    <input class="name-input" id="name-inp" placeholder="Masalan: Bobur" maxlength="30">
+    <button class="start-btn" onclick="startApp()">Boshlash 🚀</button>
+  </div>
+</div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="topbar">
+    <div class="tb-left">
+      <div class="monkey-av">🐒</div>
+      <div>
+        <div class="tb-name" id="tb-name">Monkey</div>
+        <div class="tb-status" id="tb-status">Online</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="xp-badge">⚡ <span id="tb-xp">0</span> XP</div>
+      <div class="streak-badge">🔥 <span id="tb-streak">0</span></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-chat" onclick="showTab('chat')"><span class="icon">💬</span>Suhbat</button>
+    <button class="tab-btn" id="tab-vocab" onclick="showTab('vocab')"><span class="icon">🃏</span>So'zlar</button>
+    <button class="tab-btn" id="tab-dash" onclick="showTab('dash')"><span class="icon">🏠</span>Bosh</button>
+    <button class="tab-btn" id="tab-prog" onclick="showTab('prog')"><span class="icon">📊</span>Progress</button>
+    <button class="tab-btn" id="tab-board" onclick="showTab('board')"><span class="icon">🏆</span>Reyting</button>
+    <button class="tab-btn" id="tab-ach" onclick="showTab('ach')"><span class="icon">🎖️</span>Yutuq</button>
+  </div>
+
+  <!-- CHAT -->
+  <div class="page active" id="page-chat" style="display:flex;flex-direction:column;padding:0;overflow:hidden">
+    <div class="sc-bar">
+      <button class="sc-btn active" id="sc-free" onclick="setScenario('free',this)">🗣️ Erkin</button>
+      <button class="sc-btn" id="sc-restaurant" onclick="setScenario('restaurant',this)">🍽️ Restoran</button>
+      <button class="sc-btn" id="sc-travel" onclick="setScenario('travel',this)">✈️ Sayohat</button>
+      <button class="sc-btn" id="sc-intro" onclick="setScenario('intro',this)">👋 Tanishish</button>
+      <button class="sc-btn" id="sc-shop" onclick="setScenario('shop',this)">🛍️ Xarid</button>
+      <button class="sc-btn" id="sc-work" onclick="setScenario('work',this)">💼 Ish</button>
+    </div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chat-input" placeholder="Xabar yozing...">
+      <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎙️</button>
+      <button class="send-btn" onclick="sendMessage()">➤</button>
+    </div>
+    <div class="chat-hint">
+      <span id="chat-hint-txt">Yozing yoki mavzu tanlang</span>
+      <button class="clear-btn" onclick="clearChat()">Tozalash</button>
+    </div>
+  </div>
+
+  <!-- VOCAB -->
+  <div class="page" id="page-vocab">
+    <div class="v-header">
+      <div class="v-title">So'zlar 🃏</div>
+      <button class="add-btn" onclick="toggleAddForm()">+ Qo'shish</button>
+    </div>
+    <div class="add-form" id="add-form">
+      <div class="form-row">
+        <input class="form-input" id="new-word" placeholder="So'z">
+        <input class="form-input" id="new-trans" placeholder="Tarjimasi">
+      </div>
+      <input class="form-input" id="new-ex" placeholder="Misol jumla (ixtiyoriy)" style="width:100%;margin-bottom:8px">
+      <div class="form-btns">
+        <button class="form-btn primary" onclick="addVocabCard()">Qo'shish</button>
+        <button class="form-btn secondary" onclick="toggleAddForm()">Bekor</button>
+      </div>
+    </div>
+    <div class="v-stats">
+      <div class="v-stat"><div class="v-stat-val" id="vc-due" style="color:#ff5c00">0</div><div class="v-stat-lbl">Bugun</div></div>
+      <div class="v-stat"><div class="v-stat-val" id="vc-total" style="color:#0d8a6a">0</div><div class="v-stat-lbl">Jami</div></div>
+      <div class="v-stat"><div class="v-stat-val" id="vc-mastered" style="color:#e8a020">0</div><div class="v-stat-lbl">O'zlashtirilgan</div></div>
+    </div>
+    <div id="fc-empty" class="empty-msg">
+      <div class="empty-icon">📭</div>
+      <b>Hali so'z yo'q</b>
+      <div style="font-size:12px;margin-top:4px">Suhbatdan keyin avtomatik qo'shiladi<br>yoki + tugmasidan qo'shing</div>
+    </div>
+    <div id="fc-main" style="display:none">
+      <div class="fc-meta">
+        <span class="fc-count" id="fc-count">1 / 1</span>
+        <span class="fc-xp" id="fc-session-xp">+0 XP bu sessiya</span>
+      </div>
+      <div class="flashcard" id="flashcard" onclick="flipCard()">
+        <div class="fc-inner">
+          <div class="fc-front">
+            <div class="fc-word" id="fc-word">—</div>
+            <div class="fc-hint">Bosib javobni ko'ring 👆</div>
+          </div>
+          <div class="fc-back">
+            <div class="fc-back-content">
+              <div class="fc-sub">Tarjimasi:</div>
+              <div class="fc-word" id="fc-trans" style="color:#fff">—</div>
+              <div class="fc-ex" id="fc-ex"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="show-answer-wrap">
+        <button class="show-answer-btn" onclick="flipCard()">Javobni ko'rish</button>
+      </div>
+      <div class="rating-row" id="rating-row" style="display:none">
+        <button class="r-btn" style="background:#fef2f2;border-color:#fca5a5;color:#b91c1c" onclick="rateCard(1)">😰<br>Unutdim</button>
+        <button class="r-btn" style="background:#fff7ed;border-color:#fcd34d;color:#b45309" onclick="rateCard(2)">😐<br>Qiyin</button>
+        <button class="r-btn" style="background:#f0fdf4;border-color:#86efac;color:#15803d" onclick="rateCard(3)">😊<br>Yaxshi</button>
+        <button class="r-btn" style="background:#eff6ff;border-color:#93c5fd;color:#1d4ed8" onclick="rateCard(4)">😎<br>Oson</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page" id="page-dash">
+    <div class="dash-greet" id="dash-greet">Xush kelibsiz! 👋</div>
+    <div class="dash-sub" id="dash-sub">Bugun ham o'rganing!</div>
+    <div class="goal-card">
+      <div class="goal-header">
+        <span class="goal-title">Bugungi maqsad</span>
+        <span class="goal-txt" id="goal-txt">0 / 15 daqiqa</span>
+      </div>
+      <div class="goal-bar"><div class="goal-fill" id="goal-fill" style="width:0%"></div></div>
+    </div>
+    <div class="d-stats">
+      <div class="d-card"><div class="d-val" id="d-level" style="color:#ff5c00">A1</div><div class="d-lbl">Daraja</div></div>
+      <div class="d-card"><div class="d-val" id="d-words" style="color:#0d8a6a">0</div><div class="d-lbl">So'zlar</div></div>
+      <div class="d-card"><div class="d-val" id="d-lessons" style="color:#e8a020">0</div><div class="d-lbl">Darslar</div></div>
+      <div class="d-card"><div class="d-val" id="d-streak" style="color:#0d8a6a">0</div><div class="d-lbl">Streak</div></div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-title">🐒 Monkey aytadi:</div>
+      <div id="hw-content">
+        <div class="hw-item"><span style="font-size:14px">📖</span>Bugun 5 ta yangi so'z o'rganing</div>
+        <div class="hw-item"><span style="font-size:14px">💬</span>Monkey bilan 5 daqiqa suhbat quring</div>
+        <div class="hw-item"><span style="font-size:14px">🃏</span>Flashcardlarni tekshiring</div>
+      </div>
+    </div>
+    <div class="quick-btns">
+      <button class="q-btn primary" onclick="showTab('chat')">💬 Suhbat</button>
+      <button class="q-btn secondary" onclick="showTab('vocab')">🃏 Flashcard</button>
+      <button class="q-btn secondary" onclick="generateLesson()">📚 Yangi dars</button>
+      <button class="q-btn secondary" onclick="showTab('prog')">📊 Progress</button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="page" id="page-prog">
+    <div class="prog-title">Progress 📊</div>
+    <div class="skill-card">
+      <div class="skill-title">Mahorat darajasi</div>
+      <div class="skill-row"><span class="skill-name">Lug'at</span><div class="skill-bar"><div class="skill-fill" id="sk-vocab" style="width:0%;background:#ff5c00"></div></div><span class="skill-pct" id="sk-vocab-p">0%</span></div>
+      <div class="skill-row"><span class="skill-name">Grammatika</span><div class="skill-bar"><div class="skill-fill" id="sk-grammar" style="width:0%;background:#0d8a6a"></div></div><span class="skill-pct" id="sk-grammar-p">0%</span></div>
+      <div class="skill-row"><span class="skill-name">Suhbat</span><div class="skill-bar"><div class="skill-fill" id="sk-conv" style="width:0%;background:#6b35c4"></div></div><span class="skill-pct" id="sk-conv-p">0%</span></div>
+      <div class="skill-row"><span class="skill-name">Streak</span><div class="skill-bar"><div class="skill-fill" id="sk-streak" style="width:0%;background:#e8a020"></div></div><span class="skill-pct" id="sk-streak-p">0%</span></div>
+    </div>
+    <div class="report-card">
+      <div class="report-title">🐒 Monkey xulosasi</div>
+      <div class="report-text" id="report-text">Ko'proq dars bajaring — xulosa chiqaraman!</div>
+      <button class="refresh-btn" onclick="generateReport()">Yangilash ↻</button>
+    </div>
+  </div>
+
+  <!-- LEADERBOARD -->
+  <div class="page" id="page-board">
+    <div class="lb-title">Reyting 🏆</div>
+    <div id="lb-list"></div>
+  </div>
+
+  <!-- ACHIEVEMENTS -->
+  <div class="page" id="page-ach">
+    <div class="ach-title">Yutuqlar 🎖️</div>
+    <div class="ach-sub" id="ach-sub">0 / 10 qo'lga kiritildi</div>
+    <div class="ach-grid" id="ach-grid"></div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// MONKEY — TO'LIQ ISHLAYDIGAN AI TIL O'QTUVCHI
+// =============================================
+
+// --- BARCHA BOT JAVOBLARI ---
+var REPLIES = {
+  en: {
+    free: [
+      "That's really interesting! Tell me more. 😊",
+      "Wow, I didn't know that! How do you feel about it?",
+      "Great point! Can you give me an example?",
+      "I see! Have you always thought that way?",
+      "Fascinating! What happened next?",
+      "Oh really? Why do you think so?",
+      "That makes sense! What do you think about it?",
+      "Interesting! I totally agree with you.",
+      "Tell me more! I'm really curious. 😊",
+      "Amazing! And what's your opinion?",
+      "Good thinking! What else comes to mind?",
+      "That's a great observation! Have you experienced that yourself?",
+      "Very insightful! I never thought about it that way.",
+      "Great! And how did that make you feel?",
+      "Wonderful! You seem very knowledgeable about this."
+    ],
+    restaurant: [
+      "Welcome to our restaurant! 🍽️ I'm your server. Are you ready to order?",
+      "Excellent choice! Would you like something to drink with that?",
+      "Our special today is grilled salmon. Very popular!",
+      "Of course! Here's our menu. Please take your time.",
+      "I recommend the pasta — our most popular dish!",
+      "How is everything tasting? Can I get you anything else?",
+      "Would you like to see our dessert menu?",
+      "Here is your bill. Thank you for dining with us! 😊",
+      "Perfect! And for your side dish — salad or fries?",
+      "We have vegetarian and gluten-free options available too."
+    ],
+    travel: [
+      "The hotel is two blocks north. Turn left at the traffic light. 🗺️",
+      "Take bus number 5 — it goes directly to the city center.",
+      "The train station is about 500 meters straight ahead.",
+      "The museum opens at 9 AM. Entry is free on Sundays!",
+      "For the best local food, try 'La Bella' on Oak Street.",
+      "The airport express train takes only 25 minutes.",
+      "Beautiful city! Is this your first visit?",
+      "The old town is stunning, especially in the evening.",
+      "Need a taxi? There's a stand just around the corner.",
+      "I recommend visiting the castle — absolutely breathtaking!"
+    ],
+    intro: [
+      "Nice to meet you! I'm Sam. 😊 Where are you from?",
+      "What a lovely name! How long have you been learning English?",
+      "That's interesting! What do you enjoy most about your hometown?",
+      "What made you decide to learn English?",
+      "Wow, that sounds like an exciting career! What do you enjoy most?",
+      "That's lovely! Do you have any hobbies outside of work?",
+      "Great! Have you ever visited an English-speaking country?",
+      "Fascinating! What are your goals for learning English?",
+      "I love that! You seem very motivated about learning!",
+      "Wonderful! How do you practice your English at home?"
+    ],
+    shop: [
+      "Welcome! How can I help you today? 🛍️",
+      "That item is on sale — only $25 today! Great deal!",
+      "We have sizes small, medium, large, and extra-large.",
+      "The fitting rooms are at the back, on the right.",
+      "We accept all major credit cards and mobile payments.",
+      "Free returns within 30 days — no receipt needed!",
+      "40% off on all items today! Amazing deals!",
+      "This just arrived yesterday. You have excellent taste!",
+      "Would you like gift wrapping? It's a free service!",
+      "We also have that in three other colors. Would you like to see?"
+    ],
+    work: [
+      "Good morning! Ready for another productive day? ☕",
+      "The meeting is at 3 PM in Conference Room B.",
+      "Great news — the client loved our proposal! We got the contract! 🎉",
+      "The deadline has been moved to next Thursday.",
+      "I need your feedback on the slides by end of day.",
+      "The CEO wants a status update on the product launch.",
+      "Budget was approved! We can hire two more developers.",
+      "Shall we grab coffee and brainstorm the strategy?",
+      "The quarterly review went really well! Boss was impressed.",
+      "Can you send me the project files when you get a chance?"
+    ]
+  },
+  es: {
+    free: ["¡Muy interesante! Cuéntame más. 😊","¡Genial! ¿Y qué piensas?","¡Fascinante! ¿Puedes dar un ejemplo?","¡Vaya! ¿De verdad? ¿Por qué?","¡Me encanta! Sigue hablando.","¡Increíble! ¿Y después?","¡Perfecto! Tienes buen nivel.","¡Qué perspectiva tan buena!","¡Maravilloso! ¿Cómo te sientes?","¡Interesante! Nunca lo había pensado así."],
+    restaurant: ["¡Bienvenido/a! 🍽️ ¿Qué desea ordenar?","¡Excelente elección! ¿Algo de beber?","Nuestro especial es el ceviche. ¡Muy popular!","¡Por supuesto! Aquí tiene el menú.","Le recomiendo la paella — nuestra especialidad.","¿Cómo está todo? ¿Algo más?","¿Le gustaría ver la carta de postres?","¡Gracias por su visita! 😊"],
+    travel: ["El hotel está a dos cuadras al norte. 🗺️","Tome el autobús número 5.","La estación está a 500 metros.","¡Esta ciudad es preciosa! ¿Primera visita?","El mejor restaurante está a la vuelta.","La catedral vale la pena visitar.","Hay un banco en la calle principal."],
+    intro: ["¡Encantado/a! ¿De dónde eres? 😊","¡Qué nombre bonito! ¿Cuánto tiempo aprendiendo español?","¿Por qué decidiste aprender español?","¡Tienes muy buen nivel! ¿Cómo practicas?","¿Has visitado un país hispanohablante?","¡Fantástico! ¿Cuáles son tus metas?"],
+    shop: ["¡Bienvenido/a! 🛍️ ¿En qué le ayudo?","Ese artículo está rebajado hoy.","Tenemos tallas S, M y L.","Los probadores están al fondo.","¡Hoy 40% de descuento en todo!"],
+    work: ["¡Buenos días! ☕","La reunión es a las 3.","¡El cliente quedó muy contento!","¿Viste el correo del proyecto?","¡El presupuesto fue aprobado! 🎉"]
+  },
+  fr: {
+    free: ["C'est vraiment intéressant ! Dis-moi plus. 😊","Super ! Qu'en penses-tu ?","Fascinant ! Un exemple ?","Oh vraiment ? Pourquoi ?","J'adore ! Continue.","Incroyable ! Et après ?","Parfait ! Très bon niveau.","Quelle belle perspective !","Merveilleux ! Comment tu te sens ?","Je n'y avais jamais pensé ainsi."],
+    restaurant: ["Bienvenue ! 🍽️ Que souhaitez-vous ?","Excellent choix ! À boire ?","Notre plat du jour est le coq au vin.","Voici le menu, prenez votre temps.","Je recommande le bœuf — notre spécialité.","Tout va bien ? Autre chose ?","La carte des desserts ?","Merci pour votre visite ! 😊"],
+    travel: ["L'hôtel est à deux pâtés au nord. 🗺️","Prenez le bus numéro 5.","La gare est à 500 mètres.","Belle ville ! Première visite ?","Le meilleur resto est au coin.","La cathédrale vaut le détour."],
+    intro: ["Enchanté/e ! D'où venez-vous ? 😊","Joli prénom ! Depuis quand le français ?","Pourquoi avez-vous choisi le français ?","Très bon niveau ! Comment pratiquez-vous ?","Avez-vous visité un pays francophone ?","Quels sont vos objectifs ?"],
+    shop: ["Bienvenue ! 🛍️ Je vous aide ?","En solde aujourd'hui !","Tailles S, M et L disponibles.","Les cabines sont au fond.","40% de réduction aujourd'hui !"],
+    work: ["Bonjour ! Prêt/e ? ☕","Réunion à 15h.","Le client était très satisfait !","Tu as vu l'email ?","Le budget est approuvé ! 🎉"]
+  },
+  de: {
+    free: ["Das ist wirklich interessant! Mehr! 😊","Toll! Was denkst du?","Faszinierend! Beispiel?","Oh wirklich? Warum?","Das gefällt mir! Weiter.","Unglaublich! Und dann?","Perfekt! Gutes Niveau.","Tolle Perspektive!","Wunderbar! Wie fühlst du dich?","Daran hatte ich nie gedacht."],
+    restaurant: ["Willkommen! 🍽️ Ihre Bestellung?","Ausgezeichnete Wahl! Zu trinken?","Unser Tagesgericht ist Schnitzel.","Hier ist die Speisekarte.","Ich empfehle das Steak.","Alles gut? Noch etwas?","Die Dessertkarte?","Danke für Ihren Besuch! 😊"],
+    travel: ["Das Hotel ist zwei Blocks nördlich. 🗺️","Nehmen Sie Bus Nummer 5.","Der Bahnhof ist 500 Meter entfernt.","Schöne Stadt! Erster Besuch?","Das beste Restaurant ist um die Ecke.","Das Schloss ist sehenswert."],
+    intro: ["Freut mich! Woher kommen Sie? 😊","Schöner Name! Wie lange Deutsch?","Warum haben Sie Deutsch gewählt?","Sehr gutes Niveau! Wie üben Sie?","Waren Sie schon in Deutschland?","Was sind Ihre Ziele?"],
+    shop: ["Willkommen! 🛍️ Ich helfe Ihnen?","Heute im Sonderangebot!","Größen S, M und L vorhanden.","Umkleidekabinen hinten rechts.","Heute 40% Rabatt auf alles!"],
+    work: ["Guten Morgen! ☕","Meeting um 15 Uhr.","Der Kunde war sehr zufrieden!","Haben Sie die E-Mail gesehen?","Budget genehmigt! 🎉"]
+  },
+  ja: {
+    free: ["それは面白いですね！(Omoshiroi!) もっと教えてください。😊","素晴らしい！(Subarashii!) どう思いますか？","なるほど！(Naruhodo!) 例を教えてください。","本当ですか？(Hontou desu ka?) なぜ？","いいですね！(Ii desu ne!) 続けてください。","すごい！(Sugoi!) そして？","とてもいい！(Totemo ii!) レベルが高いですね。","いい視点ですね！(Ii shiten desu ne!)","素敵ですね！(Suteki desu ne!) どう感じましたか？","そう考えたことがありませんでした。"],
+    restaurant: ["いらっしゃいませ！(Irasshaimase!) 🍽️ ご注文は？","素晴らしい選択！(Subarashii sentaku!) お飲み物は？","本日のおすすめは照り焼きです。(Teriyaki desu.)","こちらがメニューです。(Kochira ga menyuu desu.)","パスタをお勧めします。(Pasta wo osusume shimasu.)","お食事はいかがですか？(Ikaga desu ka?)","デザートはいかがですか？(Dezaato wa ikaga desu ka?)","ありがとうございました！(Arigatou gozaimashita!) 😊"],
+    travel: ["ホテルは北に2ブロックです。(Hoteru wa kita ni 2 burokkudesu.) 🗺️","5番のバスに乗ってください。(Go-ban no basu.)","駅は500メートルです。(Eki wa 500 meetoru.)","美しい街ですね！(Utsukushii machi desu ne!) 初めて？","地元のレストランは角にあります。(Kado ni arimasu.)","お城を見てください。(O-shiro wo mite kudasai.)"],
+    intro: ["はじめまして！(Hajimemashite!) どこから来ましたか？😊","素敵なお名前！(Suteki na o-namae!) 日本語はいつから？","なぜ日本語を選んだんですか？(Naze nihongo wo?)","とても上手ですね！(Totemo jouzu desu ne!) どう練習？","日本に行ったことがありますか？(Nihon ni itta koto?)","目標は何ですか？(Mokuhyou wa nan desu ka?)"],
+    shop: ["いらっしゃいませ！🛍️ 何をお探しですか？(Nani wo osagashi desu ka?)","今日は特価です！(Kyou wa tokka desu!)","S、M、L、XLがあります。","試着室は奥です。(Shichakushitsu wa oku desu.)","今日は全品20%オフです！(Zenpin 20% ofu desu!)"],
+    work: ["おはようございます！(Ohayou gozaimasu!) ☕","会議は3時です。(Kaigi wa sanji desu.)","お客様が喜んでいました！(Yorokonde imashita!)","メールを見ましたか？(Meeru wo mimashita ka?)","予算が承認されました！(Yosan ga shounin saremashita!) 🎉"]
+  },
+  ko: {
+    free: ["정말 흥미롭네요! 더 말해주세요. 😊","멋져요! 어떻게 생각해요?","흥미롭네요! 예를 들어주세요.","정말요? 왜요?","좋아요! 계속해요.","놀랍네요! 그 다음엔?","완벽해요! 잘 하고 있어요.","좋은 시각이에요!","정말 좋아요! 어떤 기분이에요?","그렇게 생각한 적이 없었어요."],
+    restaurant: ["어서 오세요! 🍽️ 주문하시겠어요?","훌륭한 선택이에요! 음료는?","오늘 특선은 갈비탕이에요.","여기 메뉴입니다. 천천히 보세요.","파스타를 추천해요.","음식은 어때요? 더 필요한 거 있어요?","디저트 보시겠어요?","감사합니다! 또 오세요. 😊"],
+    travel: ["호텔은 북쪽으로 두 블록이에요. 🗺️","5번 버스를 타세요.","기차역은 500미터예요.","아름다운 도시죠! 처음 방문이에요?","현지 맛집은 모퉁이에 있어요.","성을 꼭 방문해보세요."],
+    intro: ["처음 뵙겠습니다! 어디서 오셨어요? 😊","이름이 예쁘네요! 한국어 얼마나 됐어요?","왜 한국어를 선택했어요?","정말 잘 하시네요! 어떻게 연습해요?","한국에 가본 적 있어요?","목표가 뭐예요?"],
+    shop: ["어서 오세요! 🛍️ 무엇을 찾으세요?","오늘 특가예요!","S, M, L, XL 있어요.","탈의실은 안쪽이에요.","오늘 40% 할인이에요!"],
+    work: ["좋은 아침이에요! ☕","회의는 3시예요.","고객이 정말 좋아했어요!","이메일 봤어요?","예산 승인됐어요! 🎉"]
+  },
+  zh: {
+    free: ["真有趣！告诉我更多。😊","太棒了！你怎么看？","很有意思！举个例子？","真的吗？为什么？","太好了！继续说。","太神奇了！然后呢？","非常好！水平很高。","很好的观点！","真美妙！你有什么感受？","我从没这么想过。"],
+    restaurant: ["欢迎光临！🍽️ 您准备好点菜了吗？","好选择！想喝什么？","今天特色菜是清蒸鱼。","这是菜单，请慢慢看。","我推荐意大利面。","一切都合您意吗？","想看甜点菜单吗？","谢谢光临！😊"],
+    travel: ["酒店在北边两个街区。🗺️","坐5路公共汽车。","火车站离这里500米。","漂亮的城市！第一次来？","当地最好的餐厅就在转角。","一定要参观古城区。"],
+    intro: ["很高兴认识你！你从哪里来？😊","名字很好听！学中文多久了？","为什么选择学中文？","你的水平很好！怎么练习？","你去过中国吗？","你的目标是什么？"],
+    shop: ["欢迎光临！🛍️ 您在找什么？","今天特价！","有S、M、L、XL码。","试衣间在里面右边。","今天全场四折！"],
+    work: ["早上好！☕","会议在下午3点。","客户非常满意！","你看到邮件了吗？","预算批了！🎉"]
+  },
+  it: {
+    free: ["Molto interessante! Dimmi di più. 😊","Ottimo! Cosa ne pensi?","Affascinante! Un esempio?","Davvero? Perché?","Mi piace! Continua.","Incredibile! E poi?","Perfetto! Ottimo livello.","Che bella prospettiva!","Meraviglioso! Come ti senti?","Non ci avevo mai pensato così."],
+    restaurant: ["Benvenuto/a! 🍽️ Cosa desidera?","Ottima scelta! Da bere?","Il piatto del giorno è il risotto.","Ecco il menù, si prenda il tempo.","Consiglio la pasta — la nostra specialità.","Tutto bene? Altro?","Desidera il menù dei dolci?","Grazie per la visita! 😊"],
+    travel: ["L'albergo è a due isolati a nord. 🗺️","Prenda il bus numero 5.","La stazione è a 500 metri.","Bella città! Prima visita?","Il miglior ristorante è dietro l'angolo.","Il castello vale la visita."],
+    intro: ["Piacere! Di dove è? 😊","Bel nome! Da quanto studia l'italiano?","Perché ha scelto l'italiano?","Ottimo livello! Come si esercita?","È mai stato/a in Italia?","Quali sono i suoi obiettivi?"],
+    shop: ["Benvenuto/a! 🛍️ Come posso aiutarla?","In offerta oggi!","Taglie S, M e L disponibili.","I camerini sono in fondo a destra.","Oggi 40% di sconto su tutto!"],
+    work: ["Buongiorno! ☕","Riunione alle 15.","Il cliente era soddisfattissimo!","Ha visto l'email?","Il budget è stato approvato! 🎉"]
+  },
+  ru: {
+    free: ["Очень интересно! Расскажи больше. 😊","Здорово! Что думаешь?","Fascinating! Пример?","Правда? Почему?","Мне нравится! Продолжай.","Удивительно! И что дальше?","Отлично! Хороший уровень.","Отличная точка зрения!","Замечательно! Как себя чувствуешь?","Никогда так не думал."],
+    restaurant: ["Добро пожаловать! 🍽️ Что желаете?","Отличный выбор! Что пить?","Блюдо дня — борщ.","Вот меню, не спешите.","Рекомендую пасту — наша специальность.","Всё хорошо? Что-нибудь ещё?","Десертное меню?","Спасибо за визит! 😊"],
+    travel: ["Отель в двух кварталах на север. 🗺️","Сядьте на автобус номер 5.","Вокзал в 500 метрах.","Красивый город! Первый раз?","Лучший ресторан за углом.","Замок стоит посетить."],
+    intro: ["Приятно познакомиться! Откуда вы? 😊","Красивое имя! Как давно учите русский?","Почему выбрали русский?","Отличный уровень! Как практикуетесь?","Были в России?","Какие цели?"],
+    shop: ["Добро пожаловать! 🛍️ Чем помочь?","Сегодня по специальной цене!","Размеры S, M, L и XL.","Примерочные в конце справа.","Сегодня скидка 40% на всё!"],
+    work: ["Доброе утро! ☕","Совещание в 15:00.","Клиент был очень доволен!","Видели письмо?","Бюджет одобрен! 🎉"]
+  }
+};
+
+// --- GRAMMATIKA XATOLAR ---
+var GRAMMAR_RULES = {
+  en: [
+    {find: /\bi am go\b/gi, fix: "I am going", hint: '"am going" — present continuous'},
+    {find: /\bi goed\b/gi, fix: "I went", hint: '"go" past tense = "went"'},
+    {find: /\bshe go\b/gi, fix: "she goes", hint: 'Add "-s" for she/he/it'},
+    {find: /\bhe go\b/gi, fix: "he goes", hint: 'Add "-s" for she/he/it'},
+    {find: /\bi can to\b/gi, fix: "I can", hint: '"can" does not need "to"'},
+    {find: /\bmore better\b/gi, fix: "better", hint: '"better" is already comparative'},
+    {find: /\bwe was\b/gi, fix: "we were", hint: '"we" uses "were"'},
+    {find: /\bthey was\b/gi, fix: "they were", hint: '"they" uses "were"'},
+    {find: /\bi has\b/gi, fix: "I have", hint: '"I" uses "have"'},
+    {find: /\byesterday i go\b/gi, fix: "yesterday I went", hint: 'Past tense: "went"'}
+  ],
+  ru: [{find: /\bболее лучше\b/gi, fix: "лучше", hint: '"лучше" уже сравнительная степень'}],
+  es: [{find: /\bmas mejor\b/gi, fix: "mejor", hint: '"mejor" es ya comparativo'}],
+  fr: [{find: /\bplus mieux\b/gi, fix: "mieux", hint: '"mieux" est déjà comparatif'}],
+  de: [{find: /\bich bin hunger\b/gi, fix: "ich habe Hunger", hint: 'Auf Deutsch: "ich habe Hunger"'}],
+  ja: [], ko: [], zh: [], it: []
+};
+
+// --- SO'ZLAR ---
+var VOCAB_DATA = {
+  en: {
+    free: ["happy|Baxtli|I am happy today.","beautiful|Go'zal|What a beautiful day!","important|Muhim|This is important.","interesting|Qiziqarli|Very interesting!","friend|Do'st|My best friend.","time|Vaqt|Time is precious.","love|Sevgi|I love learning!","dream|Orzu|Follow your dream!"],
+    restaurant: ["menu|Menyu|Can I see the menu?","order|Buyurtma|I'd like to order.","delicious|Mazali|This is delicious!","waiter|Ofitsiant|Excuse me, waiter!","bill|Hisob|The bill please.","reservation|Bron|I have a reservation.","tip|Uchpul|Don't forget to tip.","appetizer|Entrée|Let's start with appetizers."],
+    travel: ["hotel|Mehmonxona|I need a hotel.","ticket|Chipta|A return ticket please.","passport|Pasport|Don't forget your passport!","airport|Aeroport|The airport is far.","map|Xarita|Do you have a map?","luggage|Bagaj|My luggage is heavy.","visa|Viza|I need a visa.","customs|Bojxona|Declare at customs."],
+    intro: ["name|Ism|What's your name?","work|Ish|Where do you work?","hobby|Qiziqish|What's your hobby?","family|Oila|Tell me about your family.","city|Shahar|Which city do you live in?","goal|Maqsad|What's your goal?","language|Til|How many languages?","experience|Tajriba|What's your experience?"],
+    shop: ["price|Narx|What's the price?","size|O'lcham|What size?","sale|Chegirma|Is there a sale?","color|Rang|What colors?","receipt|Kvitansiya|A receipt please.","refund|Qaytarish|Can I get a refund?","discount|Rabatt|Any discount?","quality|Sifat|Excellent quality!"],
+    work: ["meeting|Yig'ilish|Team meeting.","deadline|Muddat|The deadline is Friday.","project|Loyiha|New project.","manager|Menejer|My manager.","office|Ofis|Nice office!","email|Email|Send me an email.","presentation|Taqdimot|Great presentation!","colleague|Hamkasb|My colleague."]
+  }
+};
+
+// --- STATE ---
+var state = {
+  name: '', lang: 'en', langName: 'English', langFlag: '🇬🇧',
+  level: 'A1', goal: 15,
+  xp: 0, streak: 0, lastDate: null,
+  lessons: 0, words: 0, msgs: 0, mins: 0,
+  vocab: [], earned: [],
+  scenario: 'free',
+  fcIndex: 0, fcFlipped: false, fcSessionXP: 0,
+  obStep: 1
+};
+
+function saveState() {
+  try { localStorage.setItem('monkey_v3', JSON.stringify(state)); } catch(e) {}
+}
+function loadState() {
+  try {
+    var s = localStorage.getItem('monkey_v3');
+    if (!s) return false;
+    var parsed = JSON.parse(s);
+    for (var k in parsed) { if (parsed.hasOwnProperty(k)) state[k] = parsed[k]; }
+    return !!state.name;
+  } catch(e) { return false; }
+}
+
+// --- ONBOARDING ---
+function pickLang(code, name, flag, el) {
+  state.lang = code;
+  state.langName = name;
+  state.langFlag = flag;
+  var btns = document.querySelectorAll('.lang-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  el.classList.add('active');
+  setTimeout(function() { goObStep(2); }, 300);
+}
+
+function pickLevel(level, el) {
+  state.level = level;
+  var btns = document.querySelectorAll('.level-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  el.classList.add('active');
+  setTimeout(function() { goObStep(3); }, 280);
+}
+
+function goObStep(n) {
+  document.getElementById('step' + state.obStep).classList.remove('on');
+  state.obStep = n;
+  document.getElementById('step' + n).classList.add('on');
+  if (n === 3) {
+    setTimeout(function() { document.getElementById('name-inp').focus(); }, 80);
+  }
+}
+
+function startApp() {
+  var name = document.getElementById('name-inp').value.trim();
+  if (!name) { showToast('Ism kiriting! 😊', false); return; }
+  state.name = name;
+  saveState();
+  document.getElementById('ob').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  initApp();
+}
+
+// --- INIT ---
+function initApp() {
+  updateTopBar();
+  updateDashboard();
+  renderVocab();
+  renderLeaderboard();
+  renderAchievements();
+  renderProgress();
+  initChat();
+  checkStreak();
+}
+
+function xpToLevel(xp) { return Math.floor(Math.sqrt(xp / 100)) + 1; }
+
+function updateTopBar() {
+  var lv = xpToLevel(state.xp);
+  document.getElementById('tb-name').textContent = '🐒 Monkey — ' + state.langFlag + ' ' + state.langName;
+  document.getElementById('tb-status').textContent = state.name + ' · Lv' + lv + ' · ' + state.level;
+  document.getElementById('tb-xp').textContent = state.xp;
+  document.getElementById('tb-streak').textContent = state.streak + ' kun';
+}
+
+function updateDashboard() {
+  var h = new Date().getHours();
+  var greet = h < 12 ? 'Xayrli tong' : h < 17 ? 'Xayrli kun' : 'Xayrli kech';
+  document.getElementById('dash-greet').textContent = greet + ', ' + state.name + '! 👋';
+  document.getElementById('dash-sub').textContent = state.streak > 0
+    ? '🔥 ' + state.streak + ' kunlik streak davom etmoqda!'
+    : 'Bugungi maqsad: ' + state.goal + ' daqiqa';
+  document.getElementById('d-level').textContent = state.level;
+  document.getElementById('d-words').textContent = state.words;
+  document.getElementById('d-lessons').textContent = state.lessons;
+  document.getElementById('d-streak').textContent = state.streak;
+  var pct = Math.min(100, Math.round(state.mins / state.goal * 100));
+  document.getElementById('goal-txt').textContent = state.mins + ' / ' + state.goal + ' daqiqa';
+  document.getElementById('goal-fill').style.width = pct + '%';
+}
+
+function checkStreak() {
+  var today = new Date().toDateString();
+  if (state.lastDate && state.lastDate !== today) {
+    var yest = new Date(Date.now() - 86400000).toDateString();
+    if (state.lastDate !== yest) { state.streak = 0; saveState(); }
+  }
+}
+
+function addStudyTime(mins) {
+  state.mins = (state.mins || 0) + mins;
+  var today = new Date().toDateString();
+  if (state.lastDate !== today) {
+    var yest = new Date(Date.now() - 86400000).toDateString();
+    state.streak = (state.lastDate === yest) ? (state.streak || 0) + 1 : 1;
+    state.lastDate = today;
+  }
+  updateTopBar();
+  updateDashboard();
+  saveState();
+}
+
+function addXP(n) {
+  state.xp = (state.xp || 0) + n;
+  updateTopBar();
+  checkAchievements();
+  saveState();
+}
+
+// --- TABS ---
+function showTab(name) {
+  // Deactivate all pages
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].classList.remove('active');
+    pages[i].style.display = '';
+  }
+  // Deactivate all tabs
+  var tabs = document.querySelectorAll('.tab-btn');
+  for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+
+  // Activate selected
+  var page = document.getElementById('page-' + name);
+  if (name === 'chat') {
+    page.style.display = 'flex';
+    page.style.flexDirection = 'column';
+  }
+  page.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+
+  if (name === 'vocab') renderVocab();
+  if (name === 'prog') { renderProgress(); setTimeout(generateReport, 300); }
+  if (name === 'board') renderLeaderboard();
+  if (name === 'ach') renderAchievements();
+}
+
+// --- CHAT ---
+var isBotBusy = false;
+var recognition = null;
+var isRecording = false;
+
+var OPENERS = {
+  en: {
+    free: "Hello {name}! I'm Monkey, your AI tutor. 😊 Let's practice {lang}! How are you today?",
+    restaurant: "Welcome to our restaurant! 🍽️ I'm Alex, your server. Are you ready to order?",
+    travel: "Hi! I'm a local guide. 🗺️ Where would you like to go today?",
+    intro: "Hi! I'm Sam. Nice to meet you! 😊 What's your name? Tell me about yourself!",
+    shop: "Welcome to our store! 🛍️ How can I help you today?",
+    work: "Good morning! Ready for another productive day? ☕"
+  },
+  es: {
+    free: "¡Hola {name}! Soy Monkey. 😊 ¡Practiquemos el español! ¿Cómo estás?",
+    restaurant: "¡Bienvenido/a! 🍽️ Soy tu camarero. ¿Listo/a para ordenar?",
+    travel: "¡Hola! Soy guía local. 🗺️ ¿Adónde quiere ir hoy?",
+    intro: "¡Hola! Me llamo Carlos. 😊 ¿Cómo te llamas?",
+    shop: "¡Bienvenido/a! 🛍️ ¿En qué puedo ayudarle?",
+    work: "¡Buenos días! ¿Listo/a para trabajar? ☕"
+  },
+  fr: {
+    free: "Bonjour {name}! Je suis Monkey. 😊 Pratiquons le français! Comment allez-vous?",
+    restaurant: "Bienvenue! 🍽️ Je suis votre serveur. Prêt(e) à commander?",
+    travel: "Bonjour! Je suis guide local. 🗺️ Où voulez-vous aller?",
+    intro: "Bonjour! Je m'appelle Marie. 😊 Comment vous appelez-vous?",
+    shop: "Bienvenue! 🛍️ Comment puis-je vous aider?",
+    work: "Bonjour! Prêt(e) pour une nouvelle journée? ☕"
+  },
+  de: {
+    free: "Hallo {name}! Ich bin Monkey. 😊 Üben wir Deutsch! Wie geht es dir?",
+    restaurant: "Willkommen! 🍽️ Ich bin Ihr Kellner. Was möchten Sie bestellen?",
+    travel: "Hallo! Ich bin ein lokaler Führer. 🗺️ Wohin möchten Sie?",
+    intro: "Hallo! Ich heiße Thomas. 😊 Wie heißen Sie?",
+    shop: "Willkommen! 🛍️ Wie kann ich Ihnen helfen?",
+    work: "Guten Morgen! Bereit für den Tag? ☕"
+  },
+  ja: {
+    free: "こんにちは、{name}さん！私はMonkeyです。😊 日本語を練習しましょう！今日はどうですか？",
+    restaurant: "いらっしゃいませ！🍽️ ご注文はお決まりですか？",
+    travel: "こんにちは！地元のガイドです。🗺️ どこへ行きたいですか？",
+    intro: "はじめまして！私はSakuraです。😊 お名前は？",
+    shop: "いらっしゃいませ！🛍️ 何かお探しですか？",
+    work: "おはようございます！今日も頑張りましょう！☕"
+  },
+  ko: {
+    free: "안녕하세요, {name}님! 저는 Monkey예요. 😊 한국어를 연습해요!",
+    restaurant: "어서 오세요! 🍽️ 주문하시겠어요?",
+    travel: "안녕하세요! 현지 가이드예요. 🗺️ 어디 가고 싶으세요?",
+    intro: "처음 뵙겠습니다! 저는 지민이에요. 😊 성함이 어떻게 되세요?",
+    shop: "어서 오세요! 🛍️ 무엇을 찾으세요?",
+    work: "좋은 아침이에요! 오늘도 화이팅! ☕"
+  },
+  zh: {
+    free: "你好，{name}！我是Monkey。😊 让我们练习中文！今天怎么样？",
+    restaurant: "欢迎光临！🍽️ 您准备好点菜了吗？",
+    travel: "你好！我是本地导游。🗺️ 今天你想去哪里？",
+    intro: "你好！我叫小明。😊 你叫什么名字？",
+    shop: "欢迎光临！🛍️ 您在找什么？",
+    work: "早上好！准备好新的一天了吗？☕"
+  },
+  it: {
+    free: "Ciao {name}! Sono Monkey. 😊 Pratichiamo l'italiano! Come stai oggi?",
+    restaurant: "Benvenuto/a! 🍽️ Sono il tuo cameriere. Cosa desidera?",
+    travel: "Ciao! Sono una guida locale. 🗺️ Dove vuole andare?",
+    intro: "Ciao! Mi chiamo Marco. 😊 Come si chiama?",
+    shop: "Benvenuto/a! 🛍️ Come posso aiutarla?",
+    work: "Buongiorno! Pronto/a per la giornata? ☕"
+  },
+  ru: {
+    free: "Привет, {name}! Я Monkey. 😊 Давай практиковать русский! Как дела?",
+    restaurant: "Добро пожаловать! 🍽️ Я ваш официант. Что будете заказывать?",
+    travel: "Привет! Я местный гид. 🗺️ Куда хотите пойти сегодня?",
+    intro: "Привет! Меня зовут Анна. 😊 Как тебя зовут?",
+    shop: "Добро пожаловать! 🛍️ Чем могу помочь?",
+    work: "Доброе утро! Готов/а к новому дню? ☕"
+  }
+};
+
+function setScenario(sc, el) {
+  state.scenario = sc;
+  var btns = document.querySelectorAll('.sc-btn');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+  el.classList.add('active');
+  clearChat();
+}
+
+function initChat() {
+  var box = document.getElementById('chat-messages');
+  box.innerHTML = '';
+  var openers = OPENERS[state.lang] || OPENERS.en;
+  var text = openers[state.scenario] || openers.free;
+  text = text.replace('{name}', state.name).replace('{lang}', state.langName);
+  addBotMessage(text);
+}
+
+function clearChat() {
+  document.getElementById('chat-messages').innerHTML = '';
+  initChat();
+}
+
+function sendMessage() {
+  var input = document.getElementById('chat-input');
+  var text = input.value.trim();
+  if (!text || isBotBusy) return;
+  input.value = '';
+
+  addUserMessage(text);
+  state.msgs++;
+  isBotBusy = true;
+  document.getElementById('chat-hint-txt').textContent = '🐒 Monkey o\'ylayapti...';
+
+  // Grammatika tekshirish
+  var corrections = checkGrammar(text);
+
+  // Typing indicator
+  var typingEl = addTypingIndicator();
+
+  var delay = 500 + Math.random() * 600;
+  setTimeout(function() {
+    typingEl.remove();
+
+    // Bot javob
+    var replies = (REPLIES[state.lang] && REPLIES[state.lang][state.scenario])
+      ? REPLIES[state.lang][state.scenario]
+      : REPLIES.en.free;
+    var reply = replies[Math.floor(Math.random() * replies.length)];
+
+    addBotMessage(reply, corrections);
+
+    // Avtomatik vocab qo'shish
+    autoAddVocab();
+
+    // XP va stats
+    addXP(15);
+    addStudyTime(3);
+    state.lessons++;
+    updateDashboard();
+    renderVocab();
+    checkAchievements();
+    saveState();
+
+    isBotBusy = false;
+    document.getElementById('chat-hint-txt').textContent = 'Yozing yoki mavzu tanlang';
+  }, delay);
+}
+
+function checkGrammar(text) {
+  var rules = GRAMMAR_RULES[state.lang] || [];
+  var found = [];
+  for (var i = 0; i < rules.length; i++) {
+    var r = rules[i];
+    if (r.find.test(text)) {
+      found.push({ orig: text.match(r.find)[0], fix: r.fix, hint: r.hint });
+      r.find.lastIndex = 0;
+    }
+  }
+  return found;
+}
+
+function addUserMessage(text) {
+  var box = document.getElementById('chat-messages');
+  var row = document.createElement('div');
+  row.className = 'msg-row user';
+  var time = new Date().toLocaleTimeString('uz', {hour:'2-digit', minute:'2-digit'});
+  row.innerHTML =
+    '<div class="msg-av">' + (state.name[0] || 'U') + '</div>' +
+    '<div>' +
+    '<div class="msg-bubble">' + escapeHtml(text) + '</div>' +
+    '<div style="font-size:10px;color:#7a6a55;padding:2px 4px;text-align:right">' + time + '</div>' +
+    '</div>';
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addBotMessage(text, corrections) {
+  var box = document.getElementById('chat-messages');
+  var row = document.createElement('div');
+  row.className = 'msg-row bot';
+  var time = new Date().toLocaleTimeString('uz', {hour:'2-digit', minute:'2-digit'});
+  var corrHtml = '';
+  if (corrections && corrections.length > 0) {
+    for (var i = 0; i < corrections.length; i++) {
+      var c = corrections[i];
+      corrHtml += '<div class="correction">✏️ <strong>Tuzatish:</strong> "' +
+        escapeHtml(c.orig) + '" → "<b>' + escapeHtml(c.fix) + '</b>" — ' +
+        escapeHtml(c.hint) + '</div>';
+    }
+  }
+  row.innerHTML =
+    '<div class="msg-av">🐒</div>' +
+    '<div>' +
+    '<div class="msg-bubble">' + text.replace(/\n/g, '<br>') + '</div>' +
+    corrHtml +
+    '<div style="font-size:10px;color:#7a6a55;padding:2px 4px">' + time + '</div>' +
+    '</div>';
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+}
+
+function addTypingIndicator() {
+  var box = document.getElementById('chat-messages');
+  var row = document.createElement('div');
+  row.className = 'msg-row bot';
+  row.innerHTML =
+    '<div class="msg-av">🐒</div>' +
+    '<div class="typing"><div class="d"></div><div class="d"></div><div class="d"></div></div>';
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+  return row;
+}
+
+// Chat input — Enter tugmasi
+document.addEventListener('DOMContentLoaded', function() {
+  var inp = document.getElementById('chat-input');
+  if (inp) {
+    inp.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  }
+});
+
+// Ovoz
+function toggleMic() {
+  if (!isRecording) startRecording();
+  else stopRecording();
+}
+
+function startRecording() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Brauzer ovozni qo\'llab-quvvatlamaydi', false); return; }
+  recognition = new SR();
+  var langCode = {ja:'ja-JP', ko:'ko-KR', zh:'zh-CN'};
+  recognition.lang = langCode[state.lang] || (state.lang + '-' + state.lang.toUpperCase());
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onresult = function(e) {
+    document.getElementById('chat-input').value = e.results[0][0].transcript;
+    stopRecording();
+    sendMessage();
+  };
+  recognition.onerror = function() { stopRecording(); };
+  recognition.onend = function() { stopRecording(); };
+  recognition.start();
+  isRecording = true;
+  document.getElementById('mic-btn').classList.add('recording');
+  document.getElementById('mic-btn').textContent = '⏹️';
+  document.getElementById('chat-hint-txt').textContent = '🔴 Tinglanyapti...';
+}
+
+function stopRecording() {
+  if (recognition) recognition.stop();
+  isRecording = false;
+  document.getElementById('mic-btn').classList.remove('recording');
+  document.getElementById('mic-btn').textContent = '🎙️';
+  document.getElementById('chat-hint-txt').textContent = 'Yozing yoki mavzu tanlang';
+}
+
+// --- VOCAB ---
+function autoAddVocab() {
+  var vdata = VOCAB_DATA[state.lang] || VOCAB_DATA.en;
+  var list = vdata[state.scenario] || vdata.free || [];
+  for (var i = 0; i < Math.min(2, list.length); i++) {
+    var parts = list[i].split('|');
+    var w = parts[0], t = parts[1], ex = parts[2] || '';
+    var exists = false;
+    for (var j = 0; j < state.vocab.length; j++) {
+      if (state.vocab[j].w === w) { exists = true; break; }
+    }
+    if (!exists) {
+      state.vocab.push({id: Date.now() + i, w:w, t:t, ex:ex, due: new Date().toISOString(), reps:0});
+      state.words++;
+    }
+  }
+}
+
+function toggleAddForm() {
+  var f = document.getElementById('add-form');
+  if (f.classList.contains('show')) {
+    f.classList.remove('show');
+  } else {
+    f.classList.add('show');
+    setTimeout(function() { document.getElementById('new-word').focus(); }, 50);
+  }
+}
+
+function addVocabCard() {
+  var w = document.getElementById('new-word').value.trim();
+  var t = document.getElementById('new-trans').value.trim();
+  var ex = document.getElementById('new-ex').value.trim();
+  if (!w || !t) { showToast('So\'z va tarjima kiriting!', false); return; }
+  state.vocab.push({id: Date.now(), w:w, t:t, ex:ex, due: new Date().toISOString(), reps:0});
+  state.words++;
+  document.getElementById('new-word').value = '';
+  document.getElementById('new-trans').value = '';
+  document.getElementById('new-ex').value = '';
+  document.getElementById('add-form').classList.remove('show');
+  addXP(5);
+  saveState();
+  renderVocab();
+  showToast('"' + w + '" qo\'shildi! +5 XP', true);
+  checkAchievements();
+}
+
+function generateLesson() {
+  var vdata = VOCAB_DATA[state.lang] || VOCAB_DATA.en;
+  var list = vdata[state.scenario] || vdata.free || [];
+  var added = 0;
+  for (var i = 0; i < list.length; i++) {
+    var parts = list[i].split('|');
+    var w = parts[0], t = parts[1], ex = parts[2] || '';
+    var exists = false;
+    for (var j = 0; j < state.vocab.length; j++) {
+      if (state.vocab[j].w === w) { exists = true; break; }
+    }
+    if (!exists) {
+      state.vocab.push({id: Date.now() + i, w:w, t:t, ex:ex, due: new Date().toISOString(), reps:0});
+      state.words++;
+      added++;
+    }
+  }
+  addXP(30);
+  addStudyTime(5);
+  state.lessons++;
+  saveState();
+  renderVocab();
+  updateDashboard();
+  checkAchievements();
+  showTab('chat');
+  setTimeout(function() {
+    var wordList = list.slice(0, 5).map(function(wp) {
+      var p = wp.split('|');
+      return '• ' + p[0] + ' — ' + p[1];
+    }).join('\n');
+    addBotMessage('📚 Yangi dars!\n\nBugungi so\'zlar:\n' + wordList + '\n\nEndi shu so\'zlarni ishlatib ko\'ring! 💪');
+  }, 200);
+  showToast('Dars qo\'shildi! +30 XP 🎓', true);
+}
+
+function getDueCards() {
+  var now = new Date();
+  var due = [];
+  for (var i = 0; i < state.vocab.length; i++) {
+    if (new Date(state.vocab[i].due) <= now) due.push(state.vocab[i]);
+  }
+  return due;
+}
+
+function renderVocab() {
+  var due = getDueCards();
+  var total = state.vocab.length;
+  var mastered = 0;
+  for (var i = 0; i < state.vocab.length; i++) {
+    if (state.vocab[i].reps >= 5) mastered++;
+  }
+  document.getElementById('vc-due').textContent = due.length;
+  document.getElementById('vc-total').textContent = total;
+  document.getElementById('vc-mastered').textContent = mastered;
+
+  if (total === 0) {
+    document.getElementById('fc-empty').style.display = 'block';
+    document.getElementById('fc-main').style.display = 'none';
+    return;
+  }
+  document.getElementById('fc-empty').style.display = 'none';
+  document.getElementById('fc-main').style.display = 'block';
+  state.fcIndex = 0;
+  state.fcFlipped = false;
+  state.fcSessionXP = 0;
+  showCurrentCard();
+}
+
+function showCurrentCard() {
+  var cards = getDueCards().length > 0 ? getDueCards() : state.vocab;
+  var card = cards[state.fcIndex] || cards[0];
+  if (!card) return;
+  document.getElementById('fc-word').textContent = card.w;
+  document.getElementById('fc-trans').textContent = card.t;
+  document.getElementById('fc-ex').textContent = card.ex ? '"' + card.ex + '"' : '';
+  document.getElementById('fc-count').textContent = (state.fcIndex + 1) + ' / ' + cards.length;
+  document.getElementById('fc-session-xp').textContent = '+' + state.fcSessionXP + ' XP bu sessiya';
+  document.getElementById('flashcard').classList.remove('flipped');
+  document.getElementById('rating-row').style.display = 'none';
+  document.getElementById('show-answer-wrap').style.display = 'block';
+  state.fcFlipped = false;
+}
+
+function flipCard() {
+  if (state.fcFlipped) return;
+  document.getElementById('flashcard').classList.add('flipped');
+  state.fcFlipped = true;
+  setTimeout(function() {
+    document.getElementById('rating-row').style.display = 'grid';
+    document.getElementById('show-answer-wrap').style.display = 'none';
+  }, 300);
+}
+
+function rateCard(rating) {
+  var cards = getDueCards().length > 0 ? getDueCards() : state.vocab;
+  var card = cards[state.fcIndex];
+  if (!card) return;
+
+  var xp = rating >= 3 ? 5 : 2;
+  state.fcSessionXP += xp;
+  addXP(xp);
+  card.reps++;
+
+  var days = [1, 3, 7, 14][rating - 1];
+  var d = new Date();
+  d.setDate(d.getDate() + days);
+  card.due = d.toISOString();
+
+  addStudyTime(1);
+  saveState();
+
+  if (state.fcIndex + 1 >= cards.length) {
+    showToast('Sessiya tugadi! +' + state.fcSessionXP + ' XP 🎉', true);
+    renderVocab();
+  } else {
+    state.fcIndex++;
+    showCurrentCard();
+  }
+}
+
+// --- PROGRESS ---
+function renderProgress() {
+  function setSk(id, val) {
+    document.getElementById('sk-' + id).style.width = val + '%';
+    document.getElementById('sk-' + id + '-p').textContent = val + '%';
+  }
+  setSk('vocab', Math.min(100, 10 + state.words * 2));
+  setSk('grammar', Math.min(100, 5 + state.lessons * 4));
+  setSk('conv', Math.min(100, 3 + state.msgs * 3));
+  setSk('streak', Math.min(100, state.streak * 10));
+}
+
+function generateReport() {
+  var reports = [
+    state.name + ', bu hafta ' + state.lessons + ' dars bajardingiz va ' + state.words + ' ta so\'z o\'rgandingiz. ' +
+      (state.streak > 0 ? state.streak + ' kunlik streak — davom eting! 🔥' : 'Har kuni kiring — streak boshlang!') +
+      ' Flashcardlarni muntazam tekshiring.',
+    'Ajoyib ish, ' + state.name + '! ' + state.xp + ' XP to\'pladingiz. ' +
+      (state.msgs > 5 ? 'Suhbat ko\'nikmangiz o\'smoqda 📈' : 'Ko\'proq gaplashing — bu eng tez usul!') +
+      ' Yana bir dars bajaring!',
+    state.name + ', ' + state.langName + ' tilini o\'rganish davom etmoqda! ' + state.words +
+      ' ta so\'z biladingiz 💪. Yangi mavzu tanlab ko\'proq so\'z o\'rganing.',
+    state.name + '! Bugun ' + state.mins + ' daqiqa o\'rgandingiz. ' +
+      (state.mins >= state.goal ? 'Maqsadga yetdingiz! 🎯' : 'Hali bir oz qoldi!') +
+      ' Streak: ' + state.streak + ' kun.',
+  ];
+  var idx = Math.floor(Math.random() * reports.length);
+  document.getElementById('report-text').textContent = reports[idx];
+}
+
+// --- LEADERBOARD ---
+var MOCK_LB = [
+  {n:'Kamola N.', l:'🇯🇵 Japanese', x:12450, bg:'#fff3ee', tc:'#c94400'},
+  {n:'Bobur T.',  l:'🇰🇷 Korean',   x:11200, bg:'#e1f5ee', tc:'#0d6b52'},
+  {n:'Zulfiya M.',l:'🇫🇷 French',   x:10890, bg:'#eff6ff', tc:'#1d4ed8'},
+  {n:'Sardor A.', l:'🇩🇪 German',   x:9340,  bg:'#f5f5f5', tc:'#333'},
+  {n:'Nilufar B.',l:'🇪🇸 Spanish',  x:8100,  bg:'#eeedfe', tc:'#3b1ea8'},
+];
+
+function renderLeaderboard() {
+  var all = MOCK_LB.slice();
+  all.push({n: state.name + ' (Siz)', l: state.langFlag + ' ' + state.langName, x: state.xp, isMe: true});
+  all.sort(function(a, b) { return b.x - a.x; });
+
+  var html = '';
+  for (var i = 0; i < all.length; i++) {
+    var u = all[i];
+    var rankIcon = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : '#' + (i + 1);
+    var rankColor = i < 3 ? ['#c8a000','#888','#8b5a00'][i] : '#7a6a55';
+    var rowClass = u.isMe ? 'lb-row me' : 'lb-row';
+    html += '<div class="' + rowClass + '">' +
+      '<div class="lb-rank" style="color:' + rankColor + '">' + rankIcon + '</div>' +
+      '<div class="lb-av" style="background:' + (u.bg || '#f5f0e8') + ';color:' + (u.tc || '#4a3c2a') + '">' + u.n[0] + '</div>' +
+      '<div class="lb-name">' + u.n + '<div class="lb-lang">' + u.l + '</div></div>' +
+      '<div class="lb-xp">' + (u.x || 0).toLocaleString() + ' XP</div>' +
+      '</div>';
+  }
+  document.getElementById('lb-list').innerHTML = html;
+}
+
+// --- ACHIEVEMENTS ---
+var ACHIEVEMENTS = [
+  {id:'fc', icon:'💬', name:'Birinchi so\'z', desc:'Birinchi xabar yuboring', xp:50, check:function(s){return s.msgs>=1;}},
+  {id:'s3', icon:'🔥', name:'3 kunlik streak', desc:'3 kun ketma-ket', xp:100, check:function(s){return s.streak>=3;}},
+  {id:'s7', icon:'⚡', name:'7 kun jangchi', desc:'7 kun streak', xp:300, check:function(s){return s.streak>=7;}},
+  {id:'w10',icon:'📖', name:'So\'z yig\'uvchi', desc:'10 ta so\'z', xp:80, check:function(s){return s.words>=10;}},
+  {id:'w50',icon:'📚', name:'Lug\'at ustasi', desc:'50 ta so\'z', xp:250, check:function(s){return s.words>=50;}},
+  {id:'l5', icon:'🎓', name:'Talaba', desc:'5 dars bajaring', xp:150, check:function(s){return s.lessons>=5;}},
+  {id:'l20',icon:'🏅', name:'G\'ayratli', desc:'20 dars bajaring', xp:400, check:function(s){return s.lessons>=20;}},
+  {id:'x500',icon:'⭐', name:'XP yig\'uvchi', desc:'500 XP to\'plang', xp:100, check:function(s){return s.xp>=500;}},
+  {id:'x2k',icon:'🌟', name:'XP ustasi', desc:'2000 XP', xp:300, check:function(s){return s.xp>=2000;}},
+  {id:'m30',icon:'🚀', name:'Poliglot yo\'lida', desc:'30 daqiqa o\'rganing', xp:200, check:function(s){return s.mins>=30;}},
+];
+
+function checkAchievements() {
+  for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+    var a = ACHIEVEMENTS[i];
+    var alreadyEarned = false;
+    for (var j = 0; j < state.earned.length; j++) {
+      if (state.earned[j] === a.id) { alreadyEarned = true; break; }
+    }
+    if (alreadyEarned) continue;
+    if (a.check(state)) {
+      state.earned.push(a.id);
+      addXP(a.xp);
+      showToast(a.icon + ' Yangi yutuq: "' + a.name + '" +' + a.xp + ' XP', true);
+      renderAchievements();
+      saveState();
+    }
+  }
+}
+
+function renderAchievements() {
+  document.getElementById('ach-sub').textContent = state.earned.length + ' / ' + ACHIEVEMENTS.length + ' qo\'lga kiritildi';
+  var html = '';
+  for (var i = 0; i < ACHIEVEMENTS.length; i++) {
+    var a = ACHIEVEMENTS[i];
+    var earned = false;
+    for (var j = 0; j < state.earned.length; j++) {
+      if (state.earned[j] === a.id) { earned = true; break; }
+    }
+    var cls = earned ? 'ach-card earned' : 'ach-card locked';
+    html += '<div class="' + cls + '">' +
+      '<div class="ach-icon">' + a.icon + '</div>' +
+      '<div class="ach-name">' + a.name + '</div>' +
+      '<div class="ach-desc">' + a.desc + '</div>' +
+      (earned ? '<div class="ach-xp">+' + a.xp + ' XP</div>' : '') +
+      '</div>';
+  }
+  document.getElementById('ach-grid').innerHTML = html;
+}
+
+// --- TOAST ---
+function showToast(msg, isOk) {
+  var wrap = document.getElementById('toast-wrap');
+  var el = document.createElement('div');
+  el.className = 'toast' + (isOk ? ' ok' : '');
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(function() { el.classList.add('show'); }, 10);
+  setTimeout(function() {
+    el.classList.remove('show');
+    setTimeout(function() { el.remove(); }, 350);
+  }, 3500);
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// --- BOOT ---
+window.addEventListener('load', function() {
+  if (loadState() && state.name) {
+    document.getElementById('ob').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    initApp();
+  }
+});
+</script>
+</body>
+</html>
